@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Items{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Items</h1>
+    <p class="muted">Products and services you bill for regularly. Pick them when building an invoice.</p>
+  </div>
+  <div class="actions"><a class="btn primary" href="/items/new">New item</a></div>
+</div>
+
+<div class="filters tabs">
+  <a href="/items" class="{% if show != 'all' %}active{% endif %}">Active</a>
+  <a href="/items?show=all" class="{% if show == 'all' %}active{% endif %}">All, including archived</a>
+</div>
+
+<div class="card flush">
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Kind</th><th class="num">Unit price</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>
+          <a href="/items/{{ item.id }}/edit">{{ item.name }}</a>
+          {% if item.archived %}<span class="badge">archived</span>{% endif %}
+          {% if item.description %}<div class="muted small">{{ item.description }}</div>{% endif %}
+        </td>
+        <td><span class="badge kind">{{ item.kind.value|capitalize }}</span></td>
+        <td class="num">{{ item.unit_price_cents|money(business.currency) }}{% if item.unit_label %} <span class="muted">/ {{ item.unit_label }}</span>{% endif %}</td>
+        <td class="num">
+          {% if item.archived %}
+          <form class="inline" method="post" action="/items/{{ item.id }}/restore"><button class="btn small" type="submit">Restore</button></form>
+          {% else %}
+          <form class="inline" method="post" action="/items/{{ item.id }}/delete" onsubmit="return confirm('Remove this item?')"><button class="btn small danger" type="submit">Remove</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td class="empty" colspan="4">No items yet. <a href="/items/new">Add one</a>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

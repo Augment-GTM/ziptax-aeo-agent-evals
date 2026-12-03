@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error_list, address_fields %}
+{% block title %}{{ 'Edit client' if client else 'New client' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ 'Edit ' ~ client.name if client else 'New client' }}</h1>
+  </div>
+</div>
+
+{{ error_list(errors) }}
+
+<form method="post" action="{{ '/clients/%d/edit'|format(client.id) if client else '/clients/new' }}">
+  <div class="grid-2">
+    <div class="card">
+      <h2>Details</h2>
+      <div class="field">
+        <label for="name">Client or company name</label>
+        <input type="text" id="name" name="name" value="{{ values.name }}" required>
+      </div>
+      <div class="field">
+        <label for="contact_name">Contact name</label>
+        <input type="text" id="contact_name" name="contact_name" value="{{ values.contact_name }}">
+      </div>
+      <div class="field">
+        <label for="email">Billing email</label>
+        <input type="email" id="email" name="email" value="{{ values.email }}">
+        <div class="hint">Shown on the invoice so your client knows where it was sent.</div>
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone" value="{{ values.phone }}">
+      </div>
+    </div>
+    <div class="card">
+      <h2>Billing address</h2>
+      {{ address_fields(values) }}
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" type="submit">{{ 'Save changes' if client else 'Add client' }}</button>
+    <a class="btn" href="{{ '/clients/%d'|format(client.id) if client else '/clients' }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

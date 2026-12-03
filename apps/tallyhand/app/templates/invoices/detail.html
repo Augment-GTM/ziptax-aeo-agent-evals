@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}{{ invoice.number }}{% endblock %}
+{% block content %}
+{% set cur = business.currency %}
+<div class="page-head">
+  <div>
+    <p class="small"><a href="/invoices">← Invoices</a></p>
+    <h1>{{ invoice.number }} {{ status_badge(invoice.status) }}</h1>
+    <p class="muted">{{ invoice.client.name }} · issued {{ invoice.issue_date|date }} · due {{ invoice.due_date|date }}</p>
+  </div>
+  <div class="actions">
+    {% if invoice.status.value == 'draft' %}
+    <form class="inline" method="post" action="/invoices/{{ invoice.id }}/send">
+      <button class="btn primary" type="submit">Mark as sent</button>
+    </form>
+    {% endif %}
+    {% if can_edit %}<a class="btn" href="/invoices/{{ invoice.id }}/edit">Edit</a>{% endif %}
+    <a class="btn" href="/invoices/{{ invoice.id }}/print" target="_blank" rel="noopener">Print / PDF</a>
+    {% if invoice.status.value in ('draft', 'sent', 'overdue') and not invoice.payments %}
+    <form class="inline" method="post" action="/invoices/{{ invoice.id }}/void" onsubmit="return confirm('Void {{ invoice.number }}? This cannot be undone.')">
+      <button class="btn danger" type="submit">Void</button>
+    </form>
+    {% endif %}
+    {% if invoice.status.value == 'draft' %}
+    <form class="inline" method="post" action="/invoices/{{ invoice.id }}/delete" onsubmit="return confirm('Delete this draft?')">
+      <button class="btn danger" type="submit">Delete draft</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="label">Total</div>
+    <div class="value">{{ totals.total_cents|money(cur) }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">Paid</div>
+    <div class="value">{{ totals.amount_paid_cents|money(cur) }}</div>
+  </div>
+  <div class="stat {% if invoice.status.value == 'overdue' %}alert{% endif %}">
+    <div class="label">Balance due</div>
+    <div class="value">{% if invoice.status.value == 'void' %}—{% else %}{{ totals.balance_due_cents|money(cur) }}{% endif %}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Bill to</h2>
+    <div><strong>{{ invoice.client.name }}</strong></div>
+    {% if invoice.client.contact_name %}<div>{{ invoice.client.contact_name }}</div>{% endif %}
+    {% for line in invoice.client.address_lines %}<div>{{ line }}</div>{% endfor %}
+    {% if invoice.client.email %}<div class="muted">{{ invoice.client.email }}</div>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Ship to / service location</h2>
+    {% if invoice.has_ship_to %}
+      {% for line in invoice.ship_to_lines %}<div>{{ line }}</div>{% endfor %}
+    {% else %}
+      <p class="muted">Same as billing address.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card flush">
+  <table>
+    <thead>
+      <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr>
+    </thead>
+    <tbody>
+      {% for line, amount in zip(invoice.lines, totals.line_amounts) %}
+      <tr>
+        <td>{{ line.description }}</td>
+        <td class="num">{{ line.quantity|qty }}</td>
+        <td class="num">{{ line.unit_price_cents|money(cur) }}</td>
+        <td class="num">{{ amount|money(cur) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="totals" style="padding:12px 20px 18px">
+    <table>
+      <tr><td>Subtotal</td><td class="num">{{ totals.subtotal_cents|money(cur) }}</td></tr>
+      {% if totals.has_discount %}
+      <tr><td>Discount{% if invoice.discount_percent is not none %} ({{ invoice.discount_percent|qty }}%){% endif %}</td><td class="num">−{{ totals.discount_cents|money(cur) }}</td></tr>
+      {% endif %}
+      <tr class="grand"><td>Total</td><td class="num">{{ totals.total_cents|money(cur) }}</td></tr>
+      {% if totals.amount_paid_cents %}
+      <tr><td>Paid</td><td class="num">−{{ totals.amount_paid_cents|money(cur) }}</td></tr>
+      <tr><td><strong>Balance due</strong></td><td class="num"><strong>{{ totals.balance_due_cents|money(cur) }}</strong></td></tr>
+      {% endif %}
+    </table>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Payments</h2>
+    {% if invoice.payments %}
+    <table>
+      <thead><tr><th>Date</th><th>Method</th><th>Reference</th><th class="num">Amount</th></tr></thead>
+      <tbody>
+        {% for p in invoice.payments %}
+        <tr><td>{{ p.paid_on|date }}</td><td>{{ p.method or '—' }}</td><td>{{ p.reference or '—' }}</td><td class="num">{{ p.amount_cents|money(cur) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No payments recorded.</p>
+    {% endif %}
+  </div>
+
+  {% if invoice.status.value in ('sent', 'overdue') %}
+  <div class="card" id="record-payment">
+    <h2>Record payment</h2>
+    <form method="post" action="/invoices/{{ invoice.id }}/payments">
+      <div class="grid-2">
+        <div class="field">
+          <label for="amount">Amount ($)</label>
+          <input type="text" id="amount" name="amount" value="{{ payment_default }}" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="paid_on">Date received</label>
+          <input type="date" id="paid_on" name="paid_on" value="{{ today().isoformat() }}">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="method">Method</label>
+          <select id="method" name="method">
+            <option>ACH</option>
+            <option>Check</option>
+            <option>Wire</option>
+            <option>Card</option>
+            <option>Cash</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="reference">Reference</label>
+          <input type="text" id="reference" name="reference" placeholder="Check # or confirmation">
+        </div>
+      </div>
+      <button class="btn primary" type="submit">Record payment</button>
+    </form>
+  </div>
+  {% elif invoice.notes %}
+  <div class="card">
+    <h2>Notes</h2>
+    <div class="addr">{{ invoice.notes }}</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

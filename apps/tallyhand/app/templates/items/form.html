@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error_list %}
+{% block title %}{{ 'Edit item' if item else 'New item' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="small"><a href="/items">← Items</a></p>
+    <h1>{{ 'Edit ' ~ item.name if item else 'New item' }}</h1>
+  </div>
+</div>
+
+{{ error_list(errors) }}
+
+<form method="post" action="{{ '/items/%d/edit'|format(item.id) if item else '/items/new' }}">
+  <div class="card" style="max-width:640px">
+    <div class="field">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" value="{{ values.name }}" required>
+    </div>
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea id="description" name="description">{{ values.description }}</textarea>
+      <div class="hint">Used as the default line description on invoices.</div>
+    </div>
+    <div class="grid-addr">
+      <div class="field">
+        <label for="kind">Kind</label>
+        <select id="kind" name="kind">
+          {% for k in kinds %}
+          <option value="{{ k.value }}" {% if values.kind == k.value %}selected{% endif %}>{{ k.value|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="unit_price">Unit price ($)</label>
+        <input type="text" id="unit_price" name="unit_price" value="{{ values.unit_price }}" inputmode="decimal" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label for="unit_label">Unit <span class="muted">(optional)</span></label>
+        <input type="text" id="unit_label" name="unit_label" value="{{ values.unit_label }}" placeholder="hour, seat, each">
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" type="submit">{{ 'Save changes' if item else 'Add item' }}</button>
+    <a class="btn" href="/items">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% macro status_badge(status) -%}
+  <span class="badge {{ status.value }}">{{ status.value }}</span>
+{%- endmacro %}
+
+{% macro error_list(errors) -%}
+  {% if errors %}
+  <ul class="errors">
+    {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+{%- endmacro %}
+
+{% macro address_fields(values, prefix='', names=None) -%}
+  {% set n = names or {
+      'line1': 'address_line1', 'line2': 'address_line2', 'city': 'city',
+      'state': 'state', 'postal_code': 'postal_code'} %}
+  <div class="field">
+    <label for="{{ prefix }}{{ n.line1 }}">Street address</label>
+    <input type="text" id="{{ prefix }}{{ n.line1 }}" name="{{ prefix }}{{ n.line1 }}" value="{{ values[n.line1] }}" autocomplete="address-line1">
+  </div>
+  <div class="field">
+    <label for="{{ prefix }}{{ n.line2 }}">Suite / unit <span class="muted">(optional)</span></label>
+    <input type="text" id="{{ prefix }}{{ n.line2 }}" name="{{ prefix }}{{ n.line2 }}" value="{{ values[n.line2] }}" autocomplete="address-line2">
+  </div>
+  <div class="grid-addr">
+    <div class="field">
+      <label for="{{ prefix }}{{ n.city }}">City</label>
+      <input type="text" id="{{ prefix }}{{ n.city }}" name="{{ prefix }}{{ n.city }}" value="{{ values[n.city] }}" autocomplete="address-level2">
+    </div>
+    <div class="field">
+      <label for="{{ prefix }}{{ n.state }}">State</label>
+      <select id="{{ prefix }}{{ n.state }}" name="{{ prefix }}{{ n.state }}">
+        <option value="">—</option>
+        {% for code, label in US_STATES.items() %}
+        <option value="{{ code }}" {% if values[n.state] == code %}selected{% endif %}>{{ code }} · {{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="{{ prefix }}{{ n.postal_code }}">ZIP code</label>
+      <input type="text" id="{{ prefix }}{{ n.postal_code }}" name="{{ prefix }}{{ n.postal_code }}" value="{{ values[n.postal_code] }}" inputmode="numeric" autocomplete="postal-code">
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro invoice_rows(rows, show_client=True, currency='USD') -%}
+  <table>
+    <thead>
+      <tr>
+        <th>Number</th>
+        {% if show_client %}<th>Client</th>{% endif %}
+        <th>Issued</th>
+        <th>Due</th>
+        <th>Status</th>
+        <th class="num">Total</th>
+        <th class="num">Balance</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv, t in rows %}
+      <tr>
+        <td><a href="/invoices/{{ inv.id }}">{{ inv.number }}</a></td>
+        {% if show_client %}<td>{{ inv.client.name }}</td>{% endif %}
+        <td>{{ inv.issue_date|date }}</td>
+        <td>{{ inv.due_date|date }}</td>
+        <td>{{ status_badge(inv.status) }}</td>
+        <td class="num">{{ t.total_cents|money(currency) }}</td>
+        <td class="num">{% if inv.status.value in ('sent', 'overdue') %}{{ t.balance_due_cents|money(currency) }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td class="empty" colspan="{{ 7 if show_client else 6 }}">No invoices yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{%- endmacro %}

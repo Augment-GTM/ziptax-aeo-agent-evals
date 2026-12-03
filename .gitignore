@@ -1,0 +1,32 @@
+# Eval output. Raw transcripts are large and record local paths and the
+# account's Claude Code setup, so batches stay on the machine that ran them.
+evals/results/
+
+# Saved baseline reports (see README) stay local too.
+baselines/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node (example apps)
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Secrets and local data
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Scratch
+/test/

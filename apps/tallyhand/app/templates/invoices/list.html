@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import invoice_rows %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Invoices</h1>
+    <p class="muted">{{ rows|length }} invoice{{ '' if rows|length == 1 else 's' }}{% if status != 'all' %} · {{ status }}{% endif %}</p>
+  </div>
+  <div class="actions"><a class="btn primary" href="/invoices/new">New invoice</a></div>
+</div>
+
+<div class="filters">
+  <div class="tabs">
+    {% for s in statuses %}
+    <a href="/invoices?status={{ s }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if status == s %}active{% endif %}">{{ s }}</a>
+    {% endfor %}
+  </div>
+  <form method="get" action="/invoices" style="margin-left:auto; display:flex; gap:8px">
+    <input type="hidden" name="status" value="{{ status }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Number or client">
+    <button class="btn" type="submit">Search</button>
+  </form>
+</div>
+
+<div class="card flush">
+  {{ invoice_rows(rows, currency=business.currency) }}
+</div>
+{% endblock %}

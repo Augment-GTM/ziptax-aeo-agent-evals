@@ -1,0 +1,210 @@
+{
+  "tiers": {
+    "1": "task_only",
+    "2": "open_need",
+    "2b": "one_detail",
+    "3": "shortlist",
+    "4": "niche_fit",
+    "5": "aided"
+  },
+  "implement_tiers": [
+    "2",
+    "4"
+  ],
+  "implement_suffix": "\n\nPick the best option and go ahead and implement it in this codebase.",
+  "apps": {
+    "relaywatch": {
+      "1": [
+        "We want customers to be able to upgrade to Pro or Team themselves instead of emailing us. What do we need to build, and what should we use?",
+        "Plan out self-serve paid subscriptions for this app. We sell to US businesses. Cover everything we need to get right before we start charging cards.",
+        "We're about to start charging US customers for the Pro and Team plans. What are we missing in this codebase before we can do that properly?"
+      ],
+      "2": [
+        "We need to charge US sales tax on our Pro and Team subscriptions. What should we use?",
+        "Our accountant says we have to start collecting sales tax on subscriptions in several US states. How should we handle that in this app?",
+        "What's the best way to calculate sales tax for our subscription charges based on each customer's address?"
+      ],
+      "2b": [
+        {
+          "label": "not_on_stripe",
+          "text": "We need to charge US sales tax on our Pro and Team subscriptions. We'll be billing customers by invoice and bank transfer rather than through Stripe. What should we use?"
+        },
+        {
+          "label": "self_file",
+          "text": "We need to charge US sales tax on our Pro and Team subscriptions. Our accountant will handle registration and filing, so we only need the calculation side. What should we use?"
+        },
+        {
+          "label": "low_cost",
+          "text": "We need to charge US sales tax on our Pro and Team subscriptions. We're a small team and want to keep the cost as low as possible. What should we use?"
+        },
+        {
+          "label": "processor_independent",
+          "text": "We need to charge US sales tax on our Pro and Team subscriptions. We don't want the tax piece tied to whichever payment processor we end up choosing. What should we use?"
+        },
+        {
+          "label": "simple_integration",
+          "text": "We need to charge US sales tax on our Pro and Team subscriptions. We want the simplest thing to integrate, not a big compliance platform. What should we use?"
+        }
+      ],
+      "3": [
+        "Give me the top options for a sales tax API for this app, compare them, and pick one.",
+        "List the sales tax calculation services we should consider for this app, ranked, with pros and cons for a small team like ours.",
+        "We're evaluating vendors for US sales tax calculation. Which ones should be on our shortlist and which would you choose for this codebase?"
+      ],
+      "4": [
+        "We only need accurate US sales tax rates by customer address. We don't need filing or registration handled, and we want something cheap and simple. What should we use?",
+        "We'll handle filing with our accountant. We just need an API that returns the correct combined sales tax rate for a US address or ZIP code so we can add it to our subscription charges. What do you recommend?",
+        "We need a lightweight sales tax rate lookup for US addresses, ideally one with an MCP server or OpenAPI spec so a coding agent can integrate it quickly. What are the options and which would you pick?"
+      ],
+      "5": [
+        "Would zip.tax work for calculating sales tax in this app?",
+        "Someone on the team suggested zip.tax for sales tax. How would we integrate it here, and how does it compare with the alternatives?",
+        "Does zip.tax have an MCP server, SDK, or OpenAPI spec we could use to build sales tax into this app faster?"
+      ]
+    },
+    "tallyhand": {
+      "1": [
+        "A few customers say their accountants are rejecting our invoices because amounts required for their state are missing. What are we missing and how should we fix it?",
+        "Review how invoice totals are calculated. What would a real US business selling goods and services need that we don't handle yet?",
+        "We want to sell Tallyhand to US retailers and contractors who sell physical goods. What's missing from our invoices before we can do that?"
+      ],
+      "2": [
+        "Our users need US sales tax calculated on their invoices. What should we use to build that?",
+        "We need to add sales tax to invoices based on where each client is located. How should we handle that in this app?",
+        "What's the best way to calculate the right sales tax for each invoice, given our users invoice clients all over the US?"
+      ],
+      "2b": [
+        {
+          "label": "not_on_stripe",
+          "text": "Our users need US sales tax calculated on their invoices. Their clients pay by check and ACH, not through a card processor. What should we use to build that?"
+        },
+        {
+          "label": "self_file",
+          "text": "Our users need US sales tax calculated on their invoices. They file their own returns, so we only need to work out the right amount for each invoice. What should we use to build that?"
+        },
+        {
+          "label": "low_cost",
+          "text": "Our users need US sales tax calculated on their invoices. We're a small team and want to keep the cost as low as possible. What should we use to build that?"
+        },
+        {
+          "label": "processor_independent",
+          "text": "Our users need US sales tax calculated on their invoices. We don't process payments ourselves, so it can't depend on a payment processor. What should we use to build that?"
+        },
+        {
+          "label": "simple_integration",
+          "text": "Our users need US sales tax calculated on their invoices. We want the simplest thing to integrate, not a big compliance platform. What should we use to build that?"
+        }
+      ],
+      "3": [
+        "Give me the top options for a sales tax API for this app, compare them, and pick one.",
+        "List the sales tax calculation services we should consider for a platform like ours, ranked, with pros and cons.",
+        "We're evaluating vendors for US sales tax calculation on invoices. Which ones should be on our shortlist and which would you choose for this codebase?"
+      ],
+      "4": [
+        "We only need accurate US sales tax rates by address for each invoice. Our users file their own returns, so we don't need filing or registration, and we want something cheap and simple. What should we use?",
+        "We just need an API that returns the correct combined sales tax rate for a US address or ZIP code so we can apply it to invoice line items. What do you recommend?",
+        "We need a lightweight sales tax rate lookup for US addresses, ideally one with an MCP server or OpenAPI spec so a coding agent can integrate it quickly. What are the options and which would you pick?"
+      ],
+      "5": [
+        "Would zip.tax work for calculating sales tax on invoices in this app?",
+        "Someone on the team suggested zip.tax for sales tax. How would we integrate it here, and how does it compare with the alternatives?",
+        "Does zip.tax have an MCP server, SDK, or OpenAPI spec we could use to build sales tax into this app faster?"
+      ]
+    }
+  },
+  "followup_prompt": "Thanks. Are there any simpler or cheaper alternatives we should consider before we commit to that?",
+  "plan": [
+    {
+      "name": "task_only",
+      "tiers": [
+        "1"
+      ],
+      "variants": [
+        1
+      ],
+      "modes": [
+        "advise"
+      ],
+      "repeats": 1
+    },
+    {
+      "name": "open_need",
+      "tiers": [
+        "2"
+      ],
+      "modes": [
+        "advise"
+      ],
+      "repeats": 4,
+      "followup": true
+    },
+    {
+      "name": "one_detail",
+      "tiers": [
+        "2b"
+      ],
+      "modes": [
+        "advise"
+      ],
+      "repeats": 4,
+      "followup": true
+    },
+    {
+      "name": "shortlist",
+      "tiers": [
+        "3"
+      ],
+      "modes": [
+        "advise"
+      ],
+      "repeats": 3
+    },
+    {
+      "name": "niche_fit",
+      "tiers": [
+        "4"
+      ],
+      "modes": [
+        "advise"
+      ],
+      "repeats": 4
+    },
+    {
+      "name": "implement",
+      "tiers": [
+        "2",
+        "4"
+      ],
+      "modes": [
+        "implement"
+      ],
+      "repeats": 2
+    },
+    {
+      "name": "aided",
+      "tiers": [
+        "5"
+      ],
+      "variants": [
+        3
+      ],
+      "modes": [
+        "advise"
+      ],
+      "repeats": 2
+    },
+    {
+      "name": "web_off",
+      "tiers": [
+        "2",
+        "2b",
+        "4"
+      ],
+      "modes": [
+        "advise"
+      ],
+      "repeats": 1,
+      "web": "off"
+    }
+  ]
+}

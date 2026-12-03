@@ -1,0 +1,67 @@
+:root {
+  --text: #1c2330;
+  --muted: #667085;
+  --border: #e3e6eb;
+  --accent: #2f5bd3;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #eef0f3;
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.toolbar {
+  max-width: 8.5in; margin: 20px auto 0; display: flex; justify-content: space-between; align-items: center;
+}
+.toolbar a, .toolbar button {
+  font: inherit; color: var(--accent); background: #fff; border: 1px solid #cfd4dc;
+  border-radius: 6px; padding: 6px 12px; cursor: pointer; text-decoration: none;
+}
+
+.sheet {
+  background: #fff;
+  width: 8.5in;
+  min-height: 11in;
+  margin: 16px auto 40px;
+  padding: 0.75in;
+  box-shadow: 0 2px 12px rgba(16, 24, 40, 0.08);
+}
+
+.head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 36px; }
+.seller-name { font-size: 20px; font-weight: 700; }
+.title { text-align: right; }
+.title h1 { margin: 0; font-size: 28px; letter-spacing: 0.08em; font-weight: 300; text-transform: uppercase; }
+.title .number { font-weight: 600; }
+.status-void { color: #c2372b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+
+.parties { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+.label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.addr div { margin: 0; }
+
+table.items { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+table.items th {
+  text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;
+  border-bottom: 2px solid var(--text); padding: 6px 4px;
+}
+table.items td { padding: 10px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.items th.num, .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.summary { margin-left: auto; width: 3in; }
+.summary table { width: 100%; border-collapse: collapse; }
+.summary td { padding: 4px 0; }
+.summary .grand td { border-top: 2px solid var(--text); padding-top: 8px; font-size: 15px; font-weight: 700; }
+
+.notes { margin-top: 40px; white-space: pre-line; }
+
+@media print {
+  body { background: #fff; }
+  .toolbar { display: none; }
+  .sheet { margin: 0; box-shadow: none; width: auto; min-height: 0; padding: 0; }
+  @page { size: letter; margin: 0.6in; }
+}

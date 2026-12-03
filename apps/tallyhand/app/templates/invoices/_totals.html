@@ -1,0 +1,10 @@
+<table>
+  <tr><td>Subtotal</td><td class="num">{{ totals.subtotal_cents|money(business.currency) }}</td></tr>
+  {% if totals.has_discount %}
+  <tr><td>Discount</td><td class="num">−{{ totals.discount_cents|money(business.currency) }}</td></tr>
+  {% endif %}
+  <tr class="grand"><td>Total</td><td class="num">{{ totals.total_cents|money(business.currency) }}</td></tr>
+</table>
+{% if line_amounts is defined %}
+<script type="application/json" class="line-amounts">{{ line_amounts|tojson }}</script>
+{% endif %}

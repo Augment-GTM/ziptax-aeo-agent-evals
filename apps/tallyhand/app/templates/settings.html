@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error_list, address_fields %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Settings</h1>
+    <p class="muted">Your business details appear on every invoice you send.</p>
+  </div>
+</div>
+
+{{ error_list(errors) }}
+
+<form method="post" action="/settings">
+  <div class="grid-2">
+    <div class="card">
+      <h2>Business profile</h2>
+      <div class="field">
+        <label for="name">Business name</label>
+        <input type="text" id="name" name="name" value="{{ values.name }}" required>
+      </div>
+      <div class="field">
+        <label for="email">Billing email</label>
+        <input type="email" id="email" name="email" value="{{ values.email }}" required>
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone" value="{{ values.phone }}">
+      </div>
+      <div class="field">
+        <label>Currency</label>
+        <input type="text" value="{{ business.currency }}" disabled>
+        <div class="hint">All invoices are issued in US dollars.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Business address</h2>
+      {{ address_fields(values) }}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Invoice defaults</h2>
+    <div class="grid-3">
+      <div class="field">
+        <label for="invoice_prefix">Number prefix</label>
+        <input type="text" id="invoice_prefix" name="invoice_prefix" value="{{ values.invoice_prefix }}">
+      </div>
+      <div class="field">
+        <label for="next_invoice_number">Next number</label>
+        <input type="number" min="1" id="next_invoice_number" name="next_invoice_number" value="{{ values.next_invoice_number }}">
+        <div class="hint">Next invoice: {{ next_number }}</div>
+      </div>
+      <div class="field">
+        <label for="payment_terms_days">Payment terms (days)</label>
+        <input type="number" min="0" id="payment_terms_days" name="payment_terms_days" value="{{ values.payment_terms_days }}">
+        <div class="hint">Due date defaults to issue date + this many days.</div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="default_notes">Default notes</label>
+      <textarea id="default_notes" name="default_notes">{{ values.default_notes }}</textarea>
+      <div class="hint">Pre-filled on new invoices, e.g. remittance instructions.</div>
+    </div>
+  </div>
+
+  <div class="actions" style="margin-bottom:28px">
+    <button class="btn primary" type="submit">Save settings</button>
+  </div>
+</form>
+
+<div class="card" id="api">
+  <h2>API access</h2>
+  <p class="muted">Use an API key to create invoices and clients from your own systems. Send it as <span class="mono">Authorization: Bearer &lt;key&gt;</span>. See the <a href="/api/docs">API reference</a>.</p>
+  {% if new_api_key %}
+  <div class="flash success">
+    New key — copy it now, it won't be shown again:<br>
+    <span class="mono">{{ new_api_key }}</span>
+  </div>
+  {% elif business.api_key_hint %}
+  <p>Current key: <span class="mono">{{ business.api_key_hint }}</span></p>
+  {% else %}
+  <p>No API key yet.</p>
+  {% endif %}
+  <form method="post" action="/settings/api-key" onsubmit="return confirm('Generate a new key? The current key will stop working.')">
+    <button class="btn" type="submit">{{ 'Regenerate key' if business.api_key_hint else 'Generate key' }}</button>
+  </form>
+</div>
+{% endblock %}

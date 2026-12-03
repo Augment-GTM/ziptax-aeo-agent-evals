@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import invoice_rows %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">{{ business.name }}</p>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="/invoices/new">New invoice</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="label">Outstanding</div>
+    <div class="value">{{ summary.outstanding_cents|money(business.currency) }}</div>
+    <div class="sub">{{ summary.outstanding_count }} open invoice{{ '' if summary.outstanding_count == 1 else 's' }}</div>
+  </div>
+  <div class="stat {% if summary.overdue_count %}alert{% endif %}">
+    <div class="label">Overdue</div>
+    <div class="value">{{ summary.overdue_cents|money(business.currency) }}</div>
+    <div class="sub">{{ summary.overdue_count }} past due</div>
+  </div>
+  <div class="stat">
+    <div class="label">Paid this month</div>
+    <div class="value">{{ summary.paid_this_month_cents|money(business.currency) }}</div>
+    <div class="sub">{{ today().strftime('%B %Y') }}</div>
+  </div>
+</div>
+
+<div class="card flush">
+  <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px 6px">
+    <h2 style="margin:0">Recent invoices</h2>
+    <a href="/invoices">View all</a>
+  </div>
+  {{ invoice_rows(rows, currency=business.currency) }}
+</div>
+{% if summary.draft_count %}
+<p class="muted small">{{ summary.draft_count }} draft{{ '' if summary.draft_count == 1 else 's' }} not yet sent. <a href="/invoices?status=draft">Review drafts</a></p>
+{% endif %}
+{% endblock %}

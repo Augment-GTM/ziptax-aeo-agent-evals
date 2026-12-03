@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error_list %}
+{% block title %}{{ 'Edit ' ~ invoice.number if invoice else 'New invoice' }}{% endblock %}
+
+{% macro line_row(idx, line) -%}
+<tr class="line" data-index="{{ idx }}">
+  <td class="col-item">
+    <select name="lines-{{ idx }}-item_id" class="item-picker">
+      <option value="">Custom line</option>
+      {% for it in items %}
+      <option value="{{ it.id }}" data-description="{{ it.description or it.name }}" data-price="{{ it.unit_price_cents|cents_input }}" {% if line.item_id == it.id|string %}selected{% endif %}>{{ it.name }}</option>
+      {% endfor %}
+    </select>
+  </td>
+  <td><input type="text" name="lines-{{ idx }}-description" value="{{ line.description }}" placeholder="Description"></td>
+  <td class="col-qty"><input type="text" name="lines-{{ idx }}-quantity" value="{{ line.quantity }}" inputmode="decimal"></td>
+  <td class="col-price"><input type="text" name="lines-{{ idx }}-unit_price" value="{{ line.unit_price }}" inputmode="decimal" placeholder="0.00"></td>
+  <td class="col-amount num amount">{{ (line.amount_cents or 0)|money(business.currency) }}</td>
+  <td class="col-remove"><button type="button" class="remove-line" title="Remove line" aria-label="Remove line">×</button></td>
+</tr>
+{%- endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="small"><a href="{{ '/invoices/%d'|format(invoice.id) if invoice else '/invoices' }}">← {{ invoice.number if invoice else 'Invoices' }}</a></p>
+    <h1>{{ 'Edit invoice ' ~ invoice.number if invoice else 'New invoice' }}</h1>
+    {% if not invoice %}<p class="muted">Will be numbered {{ next_number }}</p>{% endif %}
+  </div>
+</div>
+
+{{ error_list(errors) }}
+
+{% if not clients %}
+<div class="card">
+  <p>You need a client before you can create an invoice. <a href="/clients/new">Add a client</a>.</p>
+</div>
+{% else %}
+<form method="post" id="invoice-form"
+      action="{{ '/invoices/%d/edit'|format(invoice.id) if invoice else '/invoices/new' }}"
+      data-preview-url="/invoices/preview">
+  <div class="card">
+    <div class="grid-3">
+      <div class="field">
+        <label for="client_id">Client</label>
+        <select id="client_id" name="client_id" required>
+          <option value="">Choose a client…</option>
+          {% for c in clients %}
+          <option value="{{ c.id }}" {% if form.client_id == c.id|string %}selected{% endif %}>{{ c.name }} — {{ c.city }}, {{ c.state }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="issue_date">Issue date</label>
+        <input type="date" id="issue_date" name="issue_date" value="{{ form.issue_date }}" required>
+      </div>
+      <div class="field">
+        <label for="due_date">Due date</label>
+        <input type="date" id="due_date" name="due_date" value="{{ form.due_date }}">
+        <div class="hint">Leave blank for net {{ business.payment_terms_days }}.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Line items</h2>
+    <table class="lines">
+      <thead>
+        <tr>
+          <th class="col-item">Item</th>
+          <th>Description</th>
+          <th class="col-qty">Qty</th>
+          <th class="col-price">Unit price</th>
+          <th class="col-amount num">Amount</th>
+          <th class="col-remove"></th>
+        </tr>
+      </thead>
+      <tbody id="line-body">
+        {% for line in form.lines %}{{ line_row(loop.index0, line) }}{% endfor %}
+      </tbody>
+    </table>
+    <template id="line-template">{{ line_row('__INDEX__', {'description': '', 'quantity': '1', 'unit_price': '', 'item_id': '', 'amount_cents': 0}) }}</template>
+    <p><button type="button" class="btn small" id="add-line">+ Add line</button></p>
+
+    <div class="grid-2" style="margin-top:20px">
+      <div>
+        <div class="field">
+          <label>Discount</label>
+          <div class="discount-row">
+            <select name="discount_kind" id="discount_kind">
+              <option value="none" {% if form.discount_kind == 'none' %}selected{% endif %}>No discount</option>
+              <option value="percent" {% if form.discount_kind == 'percent' %}selected{% endif %}>Percent (%)</option>
+              <option value="amount" {% if form.discount_kind == 'amount' %}selected{% endif %}>Amount ($)</option>
+            </select>
+            <input type="text" name="discount_value" id="discount_value" value="{{ form.discount_value }}" inputmode="decimal" placeholder="0">
+          </div>
+        </div>
+      </div>
+      <div class="totals" id="totals">
+        {% include "invoices/_totals.html" %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <details class="ship" {% if form.ship_to_enabled %}open{% endif %}>
+      <summary>Ship to / service location</summary>
+      <p class="muted small">Use when goods ship to, or work is performed at, an address other than the client's billing address.</p>
+      <input type="hidden" name="ship_to_enabled" value="{{ '1' if form.ship_to_enabled else '' }}" id="ship_to_enabled">
+      <div class="field">
+        <label for="ship_to_name">Name / site</label>
+        <input type="text" id="ship_to_name" name="ship_to_name" value="{{ form.ship_to.name }}">
+      </div>
+      <div class="field">
+        <label for="ship_to_line1">Street address</label>
+        <input type="text" id="ship_to_line1" name="ship_to_line1" value="{{ form.ship_to.line1 }}">
+      </div>
+      <div class="field">
+        <label for="ship_to_line2">Suite / unit</label>
+        <input type="text" id="ship_to_line2" name="ship_to_line2" value="{{ form.ship_to.line2 }}">
+      </div>
+      <div class="grid-addr">
+        <div class="field">
+          <label for="ship_to_city">City</label>
+          <input type="text" id="ship_to_city" name="ship_to_city" value="{{ form.ship_to.city }}">
+        </div>
+        <div class="field">
+          <label for="ship_to_state">State</label>
+          <select id="ship_to_state" name="ship_to_state">
+            <option value="">—</option>
+            {% for code, label in US_STATES.items() %}
+            <option value="{{ code }}" {% if form.ship_to.state == code %}selected{% endif %}>{{ code }} · {{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="ship_to_postal_code">ZIP code</label>
+          <input type="text" id="ship_to_postal_code" name="ship_to_postal_code" value="{{ form.ship_to.postal_code }}" inputmode="numeric">
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" placeholder="Payment instructions, thank-you note, project reference…">{{ form.notes }}</textarea>
+      <div class="hint">Printed at the bottom of the invoice.</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" type="submit">{{ 'Save invoice' if invoice else 'Create draft' }}</button>
+    <a class="btn" href="{{ '/invoices/%d'|format(invoice.id) if invoice else '/invoices' }}">Cancel</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="/static/invoice-form.js" defer></script>{% endblock %}

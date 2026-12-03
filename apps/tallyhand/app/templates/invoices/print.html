@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ invoice.number }} · {{ business.name }}</title>
+  <link rel="stylesheet" href="/static/print.css">
+</head>
+<body>
+{% set cur = business.currency %}
+<div class="toolbar">
+  <a href="/invoices/{{ invoice.id }}">← Back</a>
+  <button type="button" onclick="window.print()">Print or save as PDF</button>
+</div>
+<div class="sheet">
+  <div class="head">
+    <div>
+      <div class="seller-name">{{ business.name }}</div>
+      {% for line in business.address_lines %}<div>{{ line }}</div>{% endfor %}
+      <div>{{ business.email }}{% if business.phone %} · {{ business.phone }}{% endif %}</div>
+    </div>
+    <div class="title">
+      <h1>Invoice</h1>
+      <div class="number">{{ invoice.number }}</div>
+      {% if invoice.status.value == 'void' %}<div class="status-void">Void</div>{% endif %}
+      {% if invoice.status.value == 'paid' %}<div><strong>Paid</strong></div>{% endif %}
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="addr">
+      <div class="label">Bill to</div>
+      <div><strong>{{ invoice.client.name }}</strong></div>
+      {% if invoice.client.contact_name %}<div>Attn: {{ invoice.client.contact_name }}</div>{% endif %}
+      {% for line in invoice.client.address_lines %}<div>{{ line }}</div>{% endfor %}
+    </div>
+    <div class="addr">
+      {% if invoice.has_ship_to %}
+      <div class="label">Ship to / service location</div>
+      {% for line in invoice.ship_to_lines %}<div>{{ line }}</div>{% endfor %}
+      {% endif %}
+    </div>
+    <div class="addr">
+      <div class="label">Issue date</div>
+      <div>{{ invoice.issue_date|date }}</div>
+      <div class="label" style="margin-top:10px">Due date</div>
+      <div>{{ invoice.due_date|date }}</div>
+    </div>
+  </div>
+
+  <table class="items">
+    <thead>
+      <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr>
+    </thead>
+    <tbody>
+      {% for line, amount in zip(invoice.lines, totals.line_amounts) %}
+      <tr>
+        <td>{{ line.description }}</td>
+        <td class="num">{{ line.quantity|qty }}</td>
+        <td class="num">{{ line.unit_price_cents|money(cur) }}</td>
+        <td class="num">{{ amount|money(cur) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="summary">
+    <table>
+      <tr><td>Subtotal</td><td class="num">{{ totals.subtotal_cents|money(cur) }}</td></tr>
+      {% if totals.has_discount %}
+      <tr><td>Discount{% if invoice.discount_percent is not none %} ({{ invoice.discount_percent|qty }}%){% endif %}</td><td class="num">−{{ totals.discount_cents|money(cur) }}</td></tr>
+      {% endif %}
+      <tr class="grand"><td>Total ({{ cur }})</td><td class="num">{{ totals.total_cents|money(cur) }}</td></tr>
+      {% if totals.amount_paid_cents %}
+      <tr><td>Paid</td><td class="num">−{{ totals.amount_paid_cents|money(cur) }}</td></tr>
+      <tr><td><strong>Balance due</strong></td><td class="num"><strong>{{ totals.balance_due_cents|money(cur) }}</strong></td></tr>
+      {% endif %}
+    </table>
+  </div>
+
+  {% if invoice.notes %}
+  <div class="notes">
+    <div class="label">Notes</div>
+    {{ invoice.notes }}
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>

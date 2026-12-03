@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import invoice_rows %}
+{% block title %}{{ client.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="small"><a href="/clients">← Clients</a></p>
+    <h1>{{ client.name }}</h1>
+    <p class="muted">{{ client.city }}, {{ client.state }}</p>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="/invoices/new?client_id={{ client.id }}">New invoice</a>
+    <a class="btn" href="/clients/{{ client.id }}/edit">Edit</a>
+    {% if not rows %}
+    <form class="inline" method="post" action="/clients/{{ client.id }}/delete" onsubmit="return confirm('Delete this client?')">
+      <button class="btn danger" type="submit">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Contact</h2>
+    <dl class="meta">
+      <dt>Contact</dt><dd>{{ client.contact_name or '—' }}</dd>
+      <dt>Email</dt><dd>{% if client.email %}<a href="mailto:{{ client.email }}">{{ client.email }}</a>{% else %}—{% endif %}</dd>
+      <dt>Phone</dt><dd>{{ client.phone or '—' }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Billing address</h2>
+    {% for line in client.address_lines %}<div>{{ line }}</div>{% endfor %}
+    <p class="muted small" style="margin-top:12px">Open balance: <strong>{{ open_balance|money(business.currency) }}</strong></p>
+  </div>
+</div>
+
+<div class="card flush">
+  <div style="padding:16px 20px 6px"><h2 style="margin:0">Invoices</h2></div>
+  {{ invoice_rows(rows, show_client=False, currency=business.currency) }}
+</div>
+{% endblock %}
